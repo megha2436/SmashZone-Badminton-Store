@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmashZone | Badminton Store</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+        body{line-height:1.6;color:#2c3e50;background:#f4f7f6}
+        a{text-decoration:none;color:inherit;cursor:pointer}
+        header{background:#0d233a;color:#fff;position:sticky;top:0;z-index:1000;box-shadow:0 2px 10px #0002}
+        .navbar{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;padding:1rem 2rem}
+        .logo{font-size:1.6rem;font-weight:800;color:#f39c12}
+        .nav-links{display:flex;gap:1.5rem;align-items:center;list-style:none;font-weight:500}
+        .nav-links a:hover{color:#f39c12}
+        .cart-badge{background:#e74c3c;color:#fff;font-size:0.8rem;padding:2px 8px;border-radius:12px;margin-left:4px;font-weight:700}
+        .user-badge{background:#27ae60;color:#fff;font-size:0.8rem;padding:3px 10px;border-radius:12px;font-weight:700}
+
+        #home{background:linear-gradient(#0d233aC0,#0d233aC0),url('https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=1200&auto=format&fit=crop&q=80') center/cover;min-height:65vh;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;text-align:center;padding:2rem 1rem}
+        #home h1{font-size:3rem;margin-bottom:1rem;font-weight:800}
+        .btn-primary{background:#f39c12;color:#fff;padding:.85rem 2rem;border-radius:6px;font-weight:700;border:none;cursor:pointer;display:inline-block}
+        .btn-primary:hover{background:#e67e22}
+        .container{max-width:1200px;margin:0 auto;padding:3.5rem 2rem}
+        .section-title{text-align:center;font-size:2.2rem;color:#0d233a}
+        .section-subtitle{text-align:center;color:#7f8c8d;margin-bottom:2.5rem}
+        .about-box,.feedback-wrapper,.admin-box,.modal-box{background:#fff;padding:2.5rem;border-radius:12px;box-shadow:0 4px 15px #0001;max-width:850px;margin:0 auto}
+
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem}
+        .product-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 5px 15px #0001;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+        .badge{position:absolute;top:12px;left:12px;background:#e74c3c;color:#fff;padding:4px 10px;font-size:.75rem;font-weight:700;border-radius:4px}
+        .product-img{width:100%;height:200px;object-fit:cover;background:#eaeaea}
+        .product-details{padding:1.2rem;display:flex;flex-direction:column;flex-grow:1}
+        .product-category{font-size:.8rem;color:#95a5a6;font-weight:700;text-transform:uppercase}
+        .rating{color:#f1c40f;font-size:.9rem;margin:.4rem 0}
+        .price-box{display:flex;align-items:center;gap:.6rem;margin:auto 0 1rem}
+        .current-price{font-size:1.3rem;font-weight:700;color:#27ae60}
+        .old-price{font-size:.95rem;color:#95a5a6;text-decoration:line-through}
+
+        .btn-add-cart,.btn-submit,.btn-checkout,.btn-login{width:100%;background:#0d233a;color:#fff;border:none;padding:.75rem;border-radius:6px;font-weight:600;cursor:pointer}
+        .btn-add-cart:hover,.btn-login:hover{background:#f39c12}
+        .service-card{background:#fff;padding:2rem 1.5rem;border-radius:12px;text-align:center;box-shadow:0 4px 15px #0001;border-top:4px solid #f39c12}
+        .feedback-wrapper{max-width:600px}
+        .form-group{margin-bottom:1.2rem}
+        .form-group label{display:block;margin-bottom:.4rem;font-weight:600}
+        .form-group input,.form-group select,.form-group textarea{width:100%;padding:.8rem;border:1px solid #dcdde1;border-radius:6px}
+        .btn-submit,.btn-checkout{background:#27ae60;font-size:1rem;font-weight:700}
+        .btn-submit:hover,.btn-checkout:hover{background:#219150}
+
+        /* Drawer & Modals */
+        .cart-overlay,.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:#0008;display:none;z-index:1500}
+        .cart-drawer{position:fixed;top:0;right:-400px;width:360px;max-width:90%;height:100vh;background:#fff;z-index:2000;transition:right .3s;display:flex;flex-direction:column;padding:1.5rem}
+        .cart-overlay.active,.modal-overlay.active{display:block}
+        .cart-drawer.active{right:0}
+        .cart-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f4f7f6;padding-bottom:1rem;margin-bottom:1rem}
+        .close-cart{background:none;border:none;font-size:1.5rem;cursor:pointer;color:#7f8c8d}
+        .cart-items{flex-grow:1;overflow-y:auto;margin-bottom:1rem}
+        .cart-item{display:flex;justify-content:space-between;align-items:center;padding:.8rem 0;border-bottom:1px solid #eee}
+        .btn-remove{background:#e74c3c;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:.75rem;cursor:pointer}
+        .cart-footer{border-top:2px solid #f4f7f6;padding-top:1rem}
+        .cart-total-box{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:700;margin-bottom:1rem}
+        .empty-msg{text-align:center;color:#95a5a6;margin-top:3rem}
+
+        .modal-box{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2000;width:90%;max-width:550px;display:none;max-height:85vh;overflow-y:auto}
+        .modal-box.active{display:block}
+        .hidden{display:none !important}
+
+        .order-card-user{background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:12px;margin-bottom:12px}
+        .status-pill{font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:12px;background:#dfe6e9;color:#2d3436}
+        .api-warning{background:#e74c3c;color:#fff;text-align:center;padding:.6rem;font-weight:600}
+
+        footer{background:#0d233a;color:#ecf0f1;text-align:center;padding:1.5rem 1rem;margin-top:2rem}
+        @media(max-width:768px){.navbar{flex-direction:column;gap:1rem}#home h1{font-size:2rem}}
+    </style>
+</head>
+<body>
+    <div id="api-warning" class="api-warning hidden">⚠️ Backend server not reachable — run <code>npm start</code> in the project folder. Showing offline sample data.</div>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">🏸 SmashZone</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#products">Essentials</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#feedback">Feedback</a></li>
+                <li><a id="my-orders-nav-btn" class="hidden" onclick="openMyOrdersModal()">📦 My Orders</a></li>
+                <li><a onclick="toggleCart()">🛒 Cart <span class="cart-badge" id="cart-count">0</span></a></li>
+                <li><span id="user-badge" class="user-badge hidden">Guest</span></li>
+                <li><a id="login-nav-btn" onclick="openLoginModal()">Login</a></li>
+                <li><a id="logout-nav-btn" class="hidden" onclick="handleLogout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Admin Panel (Shown when Admin logs in) -->
+    <section id="admin-panel" class="container hidden" style="background: #fff3cd; border-radius: 12px; margin-top: 20px;">
+        <h2 class="section-title">👑 Admin Order Management</h2>
+        <p class="section-subtitle">Real-time customer orders from backend</p>
+        <div class="admin-box">
+            <button class="btn-primary" onclick="fetchAdminOrders()" style="margin-bottom: 15px;">Refresh Orders</button>
+            <div id="admin-orders-list"><p>Click refresh to view customer orders.</p></div>
+        </div>
+    </section>
+
+    <section id="home">
+        <h1>Unleash Your Full Game</h1>
+        <p style="margin-bottom:1.5rem">Your one-stop destination for pro-grade rackets, tournament shuttles, and custom stringing.</p>
+        <a href="#products" class="btn-primary">Shop Essentials</a>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <h2 class="section-title">About SmashZone</h2>
+            <p class="section-subtitle">Empowering badminton enthusiasts since 2021</p>
+            <div class="about-box">At <strong>SmashZone</strong>, we supply players with tournament-tested rackets, shuttlecocks, and expert maintenance services to elevate every game.</div>
+        </div>
+    </section>
+
+    <section id="products" style="background:#eef2f5">
+        <div class="container">
+            <h2 class="section-title">Store Essentials</h2>
+            <p class="section-subtitle">Top recommendations loaded live from our store API</p>
+            <div class="grid" id="product-grid">
+                <p style="text-align:center; width:100%;">Loading products from server...</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <div class="container">
+            <h2 class="section-title">Pro Shop Services</h2>
+            <p class="section-subtitle">Maintain your gear in peak performance condition</p>
+            <div class="grid">
+                <div class="service-card"><div style="font-size:2.5rem">⚙️</div><h3>Precision Stringing</h3><p>Computer-calibrated stringing from 18-32 lbs.</p></div>
+                <div class="service-card"><div style="font-size:2.5rem">🖐️</div><h3>Grip Fitting</h3><p>Free custom installation on all purchased grips.</p></div>
+                <div class="service-card"><div style="font-size:2.5rem">🎯</div><h3>Demo Program</h3><p>Test drive up to 2 rackets for 3 days before buying.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="feedback" style="background:#eef2f5">
+        <div class="container">
+            <h2 class="section-title">Customer Feedback</h2>
+            <p class="section-subtitle">We value your experience and suggestions</p>
+            <div class="feedback-wrapper">
+                <form id="feedbackForm" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group"><label>Full Name</label><input type="text" id="fullName" placeholder="John Doe" required></div>
+                    <div class="form-group"><label>Email</label><input type="email" id="emailAddr" placeholder="name@example.com" required></div>
+                    <div class="form-group"><label>Rating</label><select id="ratingSelect"><option value="5">⭐⭐⭐⭐⭐ Excellent</option><option value="4">⭐⭐⭐⭐ Good</option><option value="3">⭐⭐⭐ Average</option></select></div>
+                    <div class="form-group"><label>Review</label><textarea id="comments" placeholder="Share your experience..." required style="resize:vertical;min-height:90px"></textarea></div>
+                    <button type="submit" class="btn-submit">Submit Review</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Drawer -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header"><h3>Shopping Cart</h3><button class="close-cart" onclick="toggleCart()">&times;</button></div>
+        <div class="cart-items" id="cartItemsList"><p class="empty-msg">Your cart is currently empty.</p></div>
+        <div class="cart-footer">
+            <div class="cart-total-box"><span>Total:</span><span id="cartTotal">$0.00</span></div>
+            <button class="btn-checkout" onclick="openCheckoutModal()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Auth Modal (User / Admin Login) -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModals()"></div>
+    <div class="modal-box" id="authModal">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+            <h3>🔑 Account Login</h3>
+            <button class="close-cart" onclick="closeModals()">&times;</button>
+        </div>
+        <div class="form-group">
+            <label>Login Type</label>
+            <select id="loginType" onchange="toggleAuthFields()">
+                <option value="user">Customer Login</option>
+                <option value="admin">Admin Login</option>
+            </select>
+        </div>
+        <div id="user-fields">
+            <div class="form-group"><label>Your Name</label><input type="text" id="loginName" placeholder="e.g. Alice"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="e.g. alice@example.com"></div>
+        </div>
+        <div id="admin-fields" class="hidden">
+            <div class="form-group"><label>Username</label><input type="text" id="adminUser" placeholder="admin"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="admin123"></div>
+        </div>
+        <button class="btn-login" onclick="performLogin()">Login</button>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-box" id="checkoutModal">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+            <h3>📦 Order Checkout</h3>
+            <button class="close-cart" onclick="closeModals()">&times;</button>
+        </div>
+        <form onsubmit="handleCheckoutSubmit(event)">
+            <div class="form-group"><label>Full Name</label><input type="text" id="orderName" required></div>
+            <div class="form-group"><label>Email</label><input type="email" id="orderEmail" required></div>
+            <div class="form-group"><label>Shipping Address</label><textarea id="orderAddress" required placeholder="123 Main Street..."></textarea></div>
+            <button type="submit" class="btn-checkout">Confirm &amp; Submit Order</button>
+        </form>
+    </div>
+
+    <!-- My Orders Modal -->
+    <div class="modal-box" id="myOrdersModal">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+            <h3>🛍️ My Order History</h3>
+            <button class="close-cart" onclick="closeModals()">&times;</button>
+        </div>
+        <div id="my-orders-list">
+            <p style="text-align:center; color:#7f8c8d;">Loading your orders...</p>
+        </div>
+    </div>
+
+    <footer><p>&copy; 2026 SmashZone Badminton Store. All Rights Reserved.</p></footer>
+
+    <script>
+        // When this page is served by the Express app, calls are relative.
+        // When opened straight from disk (file://), they fall back to localhost:5000.
+        const API_BASE = location.protocol.startsWith('http') ? '' : 'http://localhost:5000';
+
+        let cart = [];
+        let currentUser = null;
+        let isAdmin = false;
+        let adminToken = null;
+
+        const defaultProducts = [
+            { id: 1, name: 'Astrox Power 99 Racket', category: 'Rackets', price: 89.99, oldPrice: 119.00, img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlKZwsu2hHNDQMay9biifljzl1kbq5HOXxUnHyJOwcZQ&s=10', badge: 'Bestseller' },
+            { id: 2, name: 'Goose Feather Shuttles (12)', category: 'Shuttlecocks', price: 24.50, oldPrice: 30.00, img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrPcYB6hZZYopShPKqzymxJGdGqf7gJ119xsQ2U1dw1w&s=10', badge: 'Hot Deal' },
+            { id: 3, name: 'CourtGrip Non-Marking Shoes', category: 'Footwear', price: 69.99, oldPrice: 85.00, img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=80' },
+            { id: 4, name: 'Super-Tack Dry Overgrips (3)', category: 'Accessories', price: 7.99, oldPrice: 12.00, img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRF_sefT1AlXoKXicPhppK8L4hmTwx_nNZK0fP8HJAiYA&s=10' }
+        ];
+
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const showOffline = on => document.getElementById('api-warning').classList.toggle('hidden', !on);
+
+        /* ------------------------------ Products ----------------------------- */
+
+        function renderProducts(products) {
+            document.getElementById('product-grid').innerHTML = products.map(p => `
+                <div class="product-card">
+                    ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+                    <img class="product-img" src="${esc(p.img || defaultProducts[0].img)}" alt="${esc(p.name)}">
+                    <div class="product-details">
+                        <span class="product-category">${esc(p.category || 'Gear')}</span>
+                        <h3 style="font-size:1.1rem">${esc(p.name)}</h3>
+                        <div class="rating">★★★★★ (100+)</div>
+                        <div class="price-box">
+                            <span class="current-price">$${Number(p.price).toFixed(2)}</span>
+                            ${p.oldPrice ? `<span class="old-price">$${Number(p.oldPrice).toFixed(2)}</span>` : ''}
+                        </div>
+                        <button class="btn-add-cart" data-id="${esc(p.id)}" data-name="${esc(p.name)}" data-price="${Number(p.price)}">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.btn-add-cart').forEach(btn => {
+                btn.onclick = () => addToCart(btn.dataset.id, btn.dataset.name, Number(btn.dataset.price));
+            });
+        }
+
+        async function loadProducts() {
+            try {
+                const res = await fetch(`${API_BASE}/products`);
+                if (!res.ok) throw new Error('Bad response');
+                const products = await res.json();
+                showOffline(false);
+                renderProducts(products.length ? products : defaultProducts);
+            } catch (err) {
+                console.warn('Backend offline, using sample data:', err);
+                showOffline(true);
+                renderProducts(defaultProducts);
+            }
+        }
+
+        /* -------------------------------- Cart ------------------------------- */
+
+        const toggleCart = () => {
+            document.getElementById('cartDrawer').classList.toggle('active');
+            document.getElementById('cartOverlay').classList.toggle('active');
+        };
+
+        const addToCart = (id, title, price) => {
+            cart.push({ id, title, price });
+            updateCart();
+            if (!document.getElementById('cartDrawer').classList.contains('active')) toggleCart();
+        };
+
+        const removeFromCart = i => { cart.splice(i, 1); updateCart(); };
+
+        const updateCart = () => {
+            document.getElementById('cart-count').innerText = cart.length;
+            const list = document.getElementById('cartItemsList');
+            if (!cart.length) {
+                list.innerHTML = '<p class="empty-msg">Your cart is currently empty.</p>';
+                document.getElementById('cartTotal').innerText = '$0.00';
+                return;
+            }
+            let total = 0;
+            list.innerHTML = cart.map((item, i) => {
+                total += Number(item.price);
+                return `<div class="cart-item"><div><strong>${esc(item.title)}</strong><div style="color:#27ae60">$${Number(item.price).toFixed(2)}</div></div><button class="btn-remove" onclick="removeFromCart(${i})">Remove</button></div>`;
+            }).join('');
+            document.getElementById('cartTotal').innerText = '$' + total.toFixed(2);
+        };
+
+        /* ------------------------------ Checkout ----------------------------- */
+
+        function openCheckoutModal() {
+            if (!cart.length) return alert('Your cart is empty!');
+            toggleCart();
+            if (currentUser) {
+                document.getElementById('orderName').value = currentUser.name;
+                document.getElementById('orderEmail').value = currentUser.email;
+            }
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+
+        async function handleCheckoutSubmit(e) {
+            e.preventDefault();
+            const orderData = {
+                customerName: document.getElementById('orderName').value,
+                email: document.getElementById('orderEmail').value,
+                address: document.getElementById('orderAddress').value,
+                items: cart,
+                orderDate: new Date().toISOString()
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                const data = await res.json();
+
+                if (!res.ok) return alert('Could not place order: ' + (data.error || res.status));
+
+                alert(`🎉 Order #${data.id} confirmed! Total $${Number(data.total).toFixed(2)}`);
+                cart = [];
+                updateCart();
+                document.querySelector('#checkoutModal form').reset();
+                closeModals();
+            } catch (err) {
+                alert('Backend server disconnected — order was not saved. Start the server and try again.');
+            }
+        }
+
+        /* ------------------------------ My Orders ---------------------------- */
+
+        async function openMyOrdersModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('myOrdersModal').classList.add('active');
+            const container = document.getElementById('my-orders-list');
+
+            if (!currentUser || !currentUser.email) {
+                container.innerHTML = '<p style="text-align:center;">Please log in with an email to view your orders.</p>';
+                return;
+            }
+
+            container.innerHTML = '<p style="text-align:center;">Fetching your order history...</p>';
+
+            try {
+                const res = await fetch(`${API_BASE}/orders?email=${encodeURIComponent(currentUser.email)}`);
+                const userOrders = await res.json();
+
+                if (!userOrders.length) {
+                    container.innerHTML = `<p style="text-align:center; color:#7f8c8d;">No orders found for ${esc(currentUser.email)}</p>`;
+                    return;
+                }
+
+                container.innerHTML = userOrders.map(o => `
+                    <div class="order-card-user">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                            <strong>Order #${esc(o.id)}</strong>
+                            <span style="color:#27ae60; font-weight:700;">$${Number(o.total || 0).toFixed(2)}</span>
+                        </div>
+                        <div style="font-size:0.85rem; color:#7f8c8d; margin-bottom:6px;">
+                            📅 ${o.orderDate ? new Date(o.orderDate).toLocaleString() : 'Recent'}
+                            &nbsp;<span class="status-pill">${esc(o.status || 'Pending')}</span>
+                        </div>
+                        <div style="font-size:0.9rem;">
+                            <strong>Items:</strong> ${esc((o.items || []).map(i => i.title).join(', ') || 'Custom Badminton Gear')}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p style="color:red; text-align:center;">Could not retrieve orders from backend server.</p>';
+            }
+        }
+
+        /* ------------------------------ Feedback ----------------------------- */
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const feedbackData = {
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('emailAddr').value,
+                rating: document.getElementById('ratingSelect').value,
+                message: document.getElementById('comments').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/feedback`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(feedbackData)
+                });
+                if (!res.ok) throw new Error('Rejected');
+                alert('Thank you, ' + feedbackData.name + '! Your review was saved.');
+                document.getElementById('feedbackForm').reset();
+            } catch (err) {
+                alert('Could not reach the server — your review was not saved.');
+            }
+        }
+
+        /* -------------------------------- Auth ------------------------------- */
+
+        function openLoginModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function closeModals() {
+            ['modalOverlay', 'authModal', 'checkoutModal', 'myOrdersModal']
+                .forEach(id => document.getElementById(id).classList.remove('active'));
+        }
+
+        function toggleAuthFields() {
+            const admin = document.getElementById('loginType').value === 'admin';
+            document.getElementById('user-fields').classList.toggle('hidden', admin);
+            document.getElementById('admin-fields').classList.toggle('hidden', !admin);
+        }
+
+        async function performLogin() {
+            const type = document.getElementById('loginType').value;
+
+            if (type === 'admin') {
+                const username = document.getElementById('adminUser').value;
+                const password = document.getElementById('adminPass').value;
+                try {
+                    const res = await fetch(`${API_BASE}/login/admin`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) return alert(data.error || 'Invalid admin credentials!');
+
+                    isAdmin = true;
+                    adminToken = data.token;
+                    currentUser = null;
+                    document.getElementById('admin-panel').classList.remove('hidden');
+                    updateAuthUI();
+                    closeModals();
+                    fetchAdminOrders();
+                } catch (err) {
+                    alert('Cannot verify admin login — the backend server is not running.');
+                }
+                return;
+            }
+
+            const name = document.getElementById('loginName').value;
+            const email = document.getElementById('loginEmail').value;
+            if (!name) return alert('Please enter your name');
+            if (!email) return alert('Please enter your email');
+            currentUser = { name, email };
+            isAdmin = false;
+            adminToken = null;
+            document.getElementById('admin-panel').classList.add('hidden');
+            updateAuthUI();
+            closeModals();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            isAdmin = false;
+            adminToken = null;
+            document.getElementById('admin-panel').classList.add('hidden');
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            const badge = document.getElementById('user-badge');
+            const loginBtn = document.getElementById('login-nav-btn');
+            const logoutBtn = document.getElementById('logout-nav-btn');
+            const myOrdersBtn = document.getElementById('my-orders-nav-btn');
+
+            if (isAdmin) {
+                badge.textContent = 'Admin';
+                badge.style.background = '#e74c3c';
+                badge.classList.remove('hidden');
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                myOrdersBtn.classList.add('hidden');
+            } else if (currentUser) {
+                badge.textContent = `User: ${currentUser.name}`;
+                badge.style.background = '#27ae60';
+                badge.classList.remove('hidden');
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                myOrdersBtn.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                myOrdersBtn.classList.add('hidden');
+            }
+        }
+
+        /* ------------------------------- Admin ------------------------------- */
+
+        async function fetchAdminOrders() {
+            const container = document.getElementById('admin-orders-list');
+            try {
+                const res = await fetch(`${API_BASE}/orders`);
+                const orders = await res.json();
+
+                if (!orders.length) {
+                    container.innerHTML = '<p>No orders placed yet.</p>';
+                    return;
+                }
+
+                const statuses = ['Pending', 'Packed', 'Shipped', 'Delivered', 'Cancelled'];
+                container.innerHTML = orders.map(o => `
+                    <div style="border-bottom:1px solid #ccc; padding:10px 0;">
+                        <strong>Order #${esc(o.id)}</strong> &middot;
+                        ${esc(o.customerName)} (${esc(o.email)}) &middot;
+                        <strong style="color:#27ae60;">$${Number(o.total || 0).toFixed(2)}</strong>
+                        <br><small><strong>Address:</strong> ${esc(o.address)}</small>
+                        <br><small><strong>Items:</strong> ${esc((o.items || []).map(i => i.title).join(', '))}</small>
+                        <div style="margin-top:6px;">
+                            <select onchange="updateOrderStatus('${esc(o.id)}', this.value)" style="padding:4px 8px;border-radius:6px;border:1px solid #ccc;">
+                                ${statuses.map(s => `<option ${s === (o.status || 'Pending') ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p style="color:red;">Could not load orders from backend.</p>';
+            }
+        }
+
+        async function updateOrderStatus(id, status) {
+            try {
+                const res = await fetch(`${API_BASE}/orders/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken || '' },
+                    body: JSON.stringify({ status })
+                });
+                if (!res.ok) throw new Error('Rejected');
+            } catch (err) {
+                alert('Could not update that order.');
+                fetchAdminOrders();
+            }
+        }
+
+        loadProducts();
+        updateCart();
+    </script>
+</body>
+</html>
